@@ -58,7 +58,12 @@ object Voices {
                 false
             }
         }.sortedWith(
-            compareBy<Voice>({ it.isNetworkConnectionRequired }, { -it.quality }, { it.name })
+            compareBy<Voice>(
+                { it.isNetworkConnectionRequired },
+                { if (it.locale.country.equals(Lang.locale(lang).country, true)) 0 else 1 },
+                { -it.quality },
+                { it.name }
+            )
         )
     }
 
@@ -124,6 +129,18 @@ object Voices {
                 return@open
             }
             val voices = matching(tts, lang)
+            if (prefVoice.isEmpty()) {
+                // Automatic: take the engine's own default voice for the language when it works offline.
+                val own = try {
+                    if (tts.setLanguage(Lang.locale(lang)) >= TextToSpeech.LANG_AVAILABLE) tts.voice else null
+                } catch (e: Exception) {
+                    null
+                }
+                if (own != null && !own.isNetworkConnectionRequired && voices.any { it.name == own.name }) {
+                    cb(Resolved(tts, list[i], own, translit))
+                    return@open
+                }
+            }
             val chosen = voices.firstOrNull { it.name == prefVoice } ?: voices.firstOrNull()
             var ok = false
             if (chosen != null) {

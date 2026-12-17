@@ -18,7 +18,8 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : BaseActivity() {
-    private val refresh: () -> Unit = { render() }
+    private val refresh: () -> Unit = { renderCard() }
+    private var books: List<Book> = emptyList()
     private var importing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -112,15 +113,20 @@ class MainActivity : BaseActivity() {
     }
 
     private fun render() {
-        val books = Store.list(this)
+        books = Store.list(this)
         val grid = findViewById<LinearLayout>(R.id.grid)
         val empty = findViewById<View>(R.id.empty)
         val label = findViewById<View>(R.id.libraryLabel)
-        val card = findViewById<View>(R.id.continueCard)
         grid.removeAllViews()
         empty.visibility = if (books.isEmpty()) View.VISIBLE else View.GONE
         label.visibility = if (books.isEmpty()) View.GONE else View.VISIBLE
+        renderCard()
 
+        renderGrid(grid)
+    }
+
+    private fun renderCard() {
+        val card = findViewById<View>(R.id.continueCard)
         // "pick up where you stopped" card: the book being played, else the last one listened to
         val current = Player.book?.let { pb -> books.firstOrNull { it.id == pb.id }?.let { pb } }
             ?: books.filter { it.lastPlayed > 0 && !it.finished }.maxByOrNull { it.lastPlayed }
@@ -143,6 +149,9 @@ class MainActivity : BaseActivity() {
             card.setOnClickListener { openBook(current.id) }
         }
 
+    }
+
+    private fun renderGrid(grid: LinearLayout) {
         var row: LinearLayout? = null
         books.forEachIndexed { i, b ->
             if (i % 2 == 0) {

@@ -419,7 +419,10 @@ class PlayerService : Service() {
             return
         }
         Player.changed()
-        if (b.sentence == 0) update()
+        if (b.sentence == 0) {
+            try { wakeLock?.acquire(6 * 60 * 60 * 1000L) } catch (_: Exception) {}
+            update()
+        }
         speakCurrent()
     }
 

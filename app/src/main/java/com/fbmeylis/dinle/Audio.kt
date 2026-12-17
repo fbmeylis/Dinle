@@ -66,7 +66,7 @@ class M4aSink(out: File, private val rate: Int, private val channels: Int) : Aud
     init {
         val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, rate, channels)
         format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-        format.setInteger(MediaFormat.KEY_BIT_RATE, if (channels > 1) 96000 else 56000)
+        format.setInteger(MediaFormat.KEY_BIT_RATE, if (channels > 1) 96000 else 48000)
         format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, 32768)
         try {
             codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)

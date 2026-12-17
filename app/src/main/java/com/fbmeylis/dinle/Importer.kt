@@ -86,7 +86,28 @@ object Importer {
             val (_, body) = htmlToText(text)
             return Parsed("", "", splitByHeadings(body))
         }
-        return Parsed("", "", splitByHeadings(text))
+        return Parsed("", "", splitByHeadings(if (hardWrapped(text)) unwrap(text) else text))
+    }
+
+    /** True for text files whose paragraphs are broken into short lines of similar length. */
+    private fun hardWrapped(text: String): Boolean {
+        var lines = 0
+        var typical = 0
+        var longest = 0
+        var start = 0
+        val limit = minOf(text.length, 200_000)
+        while (start < limit) {
+            var end = text.indexOf('\n', start)
+            if (end < 0 || end > limit) end = limit
+            val len = text.substring(start, end).trim().length
+            if (len > 0) {
+                lines++
+                if (len in 35..100) typical++
+                if (len > longest) longest = len
+            }
+            start = end + 1
+        }
+        return lines > 20 && longest < 140 && typical * 10 >= lines * 6
     }
 
     // ---------- plain text ----------
@@ -344,7 +365,7 @@ object Importer {
                     "binary" -> inBinary = true
                 }
                 XmlPullParser.TEXT -> {
-                    val t = xp.text ?: ""
+                    val t = (xp.text ?: "").replace('\n', ' ').replace('\r', ' ')
                     if (inBinary) {
                         // skip embedded images
                     } else if (inBody) {

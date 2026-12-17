@@ -92,6 +92,17 @@ class PlayerActivity : BaseActivity() {
         if (savedInstanceState == null && intent.getBooleanExtra("play", false)) toggle()
     }
 
+    /** Opened from the notification there is no library screen underneath, so go there. */
+    override fun finish() {
+        if (isTaskRoot) {
+            try {
+                startActivity(Intent(this, MainActivity::class.java))
+            } catch (_: Exception) {
+            }
+        }
+        super.finish()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val id = intent.getStringExtra("id") ?: return
@@ -195,7 +206,7 @@ class PlayerActivity : BaseActivity() {
             Player.status == Player.Status.NO_VOICE ->
                 getString(R.string.voice_none, Lang.name(b.lang)) + "\n" + getString(R.string.voice_none_help)
             Player.status == Player.Status.ERROR -> getString(R.string.voice_error)
-            Player.translit -> getString(R.string.voice_tk_fallback)
+            Player.translit -> getString(R.string.voice_tk_short)
             else -> null
         }
         status.visibility = if (message == null) View.GONE else View.VISIBLE
@@ -342,6 +353,7 @@ class PlayerActivity : BaseActivity() {
             if (isFinishing || isDestroyed) return@listAll
             val pref = Prefs.voice(this, lang)
             val s = Sheet(this).title(getString(R.string.voice_title, Lang.name(lang)))
+            if (options.isNotEmpty() && Player.translit && lang == "tk") s.note(getString(R.string.voice_tk_fallback))
             if (options.isEmpty()) {
                 s.note(getString(R.string.voice_none, Lang.name(lang)) + "\n" + getString(if (lang == "tk") R.string.voice_tk_fallback else R.string.voice_none_help))
             } else {
