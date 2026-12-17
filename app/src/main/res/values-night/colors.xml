@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#12142A</color>
+    <color name="surface">#1C1F3D</color>
+    <color name="ink">#ECEBF5</color>
+    <color name="mute">#9A9DB8</color>
+    <color name="line">#2A2E55</color>
+    <color name="pri">#E2475C</color>
+    <color name="onpri">#1A0A10</color>
+    <color name="saf">#E3A62B</color>
+    <color name="chip">#262A50</color>
+    <color name="mark">#59E3A62B</color>
+    <color name="ripple">#33ECEBF5</color>
+</resources>

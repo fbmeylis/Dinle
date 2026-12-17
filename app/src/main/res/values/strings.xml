@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Diňle</string>
+    <string name="tagline">Your books, read aloud</string>
+    <string name="library">Library</string>
+    <string name="add_book">Add book</string>
+    <string name="empty_title">No books yet</string>
+    <string name="empty_text">Add a PDF, EPUB, FB2, DOCX or TXT file. Diňle reads it aloud in the book\'s own language.</string>
+    <string name="reading_book">Reading the book…</string>
+    <string name="import_failed">Could not read this file</string>
+    <string name="import_no_text">This file has no readable text. Scanned PDFs (photos of pages) are not supported.</string>
+    <string name="import_unsupported">This file type is not supported. Use PDF, EPUB, FB2, DOCX or TXT.</string>
+    <string name="part_n">Part %d</string>
+    <string name="new_book">New</string>
+    <string name="finished">Finished</string>
+    <string name="time_left_min">%d min left</string>
+    <string name="time_left_h">%1$d h %2$d min left</string>
+    <string name="speed">Speed</string>
+    <string name="voice">Voice</string>
+    <string name="timer">Timer</string>
+    <string name="chapters">Chapters</string>
+    <string name="timer_off">Off</string>
+    <string name="timer_min">%d min</string>
+    <string name="timer_end_chapter">End of chapter</string>
+    <string name="timer_chapter_short">Chapter</string>
+    <string name="sleep_title">Stop reading after</string>
+    <string name="speed_title">Reading speed</string>
+    <string name="voice_title">Voice for %s</string>
+    <string name="voice_auto">Automatic (best offline voice)</string>
+    <string name="voice_offline">offline</string>
+    <string name="voice_online">needs internet</string>
+    <string name="voice_n">Voice %d</string>
+    <string name="voice_more">Get more voices</string>
+    <string name="voice_more_sub">Opens the phone\'s text-to-speech settings</string>
+    <string name="voice_none">No %s voice on this phone</string>
+    <string name="voice_none_help">Install a voice in the phone\'s text-to-speech settings, then come back.</string>
+    <string name="voice_tk_fallback">Turkmen is read with a Turkish voice, so it has an accent. For a real Turkmen voice, install the free RHVoice app and its Turkmen voice.</string>
+    <string name="voice_tk_short">Turkish voice reading Turkmen</string>
+    <string name="voice_loading">Preparing voice…</string>
+    <string name="voice_error">The voice stopped responding. Choose another voice.</string>
+    <string name="book_language">Book language</string>
+    <string name="app_language">App language</string>
+    <string name="system_default">Phone language</string>
+    <string name="save_audio">Save as audio files</string>
+    <string name="saving_audio">Saving audio, chapter %1$d of %2$d</string>
+    <string name="audio_saved">Audio files saved in %s</string>
+    <string name="audio_some">%1$d of %2$d chapters saved in %3$s</string>
+    <string name="share_audio">Share audio files</string>
+    <string name="delete_audio">Delete audio files</string>
+    <string name="audio_title">Audio files</string>
+    <string name="audio_explain">Each chapter is saved as an audio file in the phone\'s Audiobooks folder, where any player can open it. A long book takes a while and can need several hundred megabytes.</string>
+    <string name="start_saving">Start saving</string>
+    <string name="cancel">Cancel</string>
+    <string name="stop_saving">Stop saving</string>
+    <string name="rename">Rename</string>
+    <string name="delete_book">Delete book</string>
+    <string name="delete_confirm">Delete “%s” from the library?</string>
+    <string name="delete">Delete</string>
+    <string name="title_hint">Title</string>
+    <string name="author_hint">Author</string>
+    <string name="save">Save</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="prev_chapter">Previous chapter</string>
+    <string name="next_chapter">Next chapter</string>
+    <string name="prev_sentence">Previous sentence</string>
+    <string name="next_sentence">Next sentence</string>
+    <string name="back">Back</string>
+    <string name="more">More</string>
+    <string name="channel_playback">Playback</string>
+    <string name="channel_export">Saving audio</string>
+    <string name="export_done">Audio files saved</string>
+    <string name="export_failed">Could not save audio files</string>
+    <string name="book_options">Book options</string>
+    <string name="chapter_of" translatable="false">%1$d / %2$d</string>
+    <string name="lang_tk" translatable="false">Türkmençe</string>
+    <string name="lang_tr" translatable="false">Türkçe</string>
+    <string name="lang_en" translatable="false">English</string>
+    <string name="lang_ru" translatable="false">Русский</string>
+</resources>
