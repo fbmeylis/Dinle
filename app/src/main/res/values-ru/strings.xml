@@ -71,4 +71,6 @@
     <string name="export_done">Аудиофайлы сохранены</string>
     <string name="export_failed">Не удалось сохранить аудиофайлы</string>
     <string name="book_options">Параметры книги</string>
+    <string name="voice_get_tk">Установить туркменский голос (RHVoice)</string>
+    <string name="voice_get_tk_sub">Бесплатное приложение. Установите его, откройте и скачайте туркменский голос.</string>
 </resources>

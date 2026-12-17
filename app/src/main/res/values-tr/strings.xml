@@ -71,4 +71,6 @@
     <string name="export_done">Ses dosyaları kaydedildi</string>
     <string name="export_failed">Ses dosyaları kaydedilemedi</string>
     <string name="book_options">Kitap seçenekleri</string>
+    <string name="voice_get_tk">Türkmence ses al (RHVoice)</string>
+    <string name="voice_get_tk_sub">Ücretsiz uygulama. Yükleyin, açın ve Türkmence sesi indirin.</string>
 </resources>

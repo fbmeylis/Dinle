@@ -143,6 +143,7 @@ class PlayerService : Service() {
     private var resolvedKey = ""
     private var resolveToken = 0
     private var token = 0
+    private var queued = -1
     private var wantPlay = false
     private var errors = 0
     private var resumeOnFocus = false
@@ -347,7 +348,10 @@ class PlayerService : Service() {
     }
 
     private val listener = object : UtteranceProgressListener() {
-        override fun onStart(utteranceId: String?) {}
+        override fun onStart(utteranceId: String?) {
+            main.post { started(utteranceId) }
+        }
+
         override fun onDone(utteranceId: String?) {
             main.post { finished(utteranceId, false) }
         }
@@ -358,22 +362,66 @@ class PlayerService : Service() {
         }
     }
 
-    private fun speakCurrent() {
-        val r = resolved ?: return
-        val b = Player.book ?: return
-        val raw = Player.sentences.getOrNull(b.sentence) ?: return advance()
+    /** Sentence index of an utterance that belongs to the current run, or -1 for a stale one. */
+    private fun indexOf(id: String?): Int {
+        val parts = id?.split(':') ?: return -1
+        if (parts.size != 2 || parts[0] != token.toString()) return -1
+        return parts[1].toIntOrNull() ?: -1
+    }
+
+    /**
+     * Hands the next sentence to the voice. Sentences are queued ahead of the one being
+     * spoken, so the voice runs on without a gap between them.
+     */
+    private fun enqueue(mode: Int): Boolean {
+        val r = resolved ?: return false
+        val i = queued + 1
+        val raw = Player.sentences.getOrNull(i) ?: return false
         val text = if (r.translit) Lang.tkToTr(raw) else raw
-        val id = "u${++token}"
         val rc = try {
-            r.tts.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), id)
+            r.tts.speak(text, mode, Bundle(), "$token:$i")
         } catch (e: Exception) {
             TextToSpeech.ERROR
         }
-        if (rc != TextToSpeech.SUCCESS) main.postDelayed({ finished(id, true) }, 300)
+        if (rc != TextToSpeech.SUCCESS) return false
+        queued = i
+        return true
+    }
+
+    /** Starts reading at the current position, dropping anything queued before. */
+    private fun speakCurrent() {
+        val b = Player.book ?: return
+        if (resolved == null) return
+        if (b.sentence >= Player.sentences.size) return nextChapter()
+        token++
+        queued = b.sentence - 1
+        if (!enqueue(TextToSpeech.QUEUE_FLUSH)) {
+            val id = "$token:${b.sentence}"
+            main.postDelayed({ finished(id, true) }, 300)
+            return
+        }
+        enqueue(TextToSpeech.QUEUE_ADD)
+    }
+
+    private fun started(id: String?) {
+        val i = indexOf(id)
+        val b = Player.book ?: return
+        if (i < 0 || !Player.playing) return
+        if (b.sentence != i) {
+            b.sentence = i
+            b.lastPlayed = System.currentTimeMillis()
+            Store.savePos(this, b)
+            Player.changed()
+        }
+        while (queued < i + 2 && enqueue(TextToSpeech.QUEUE_ADD)) {
+            // keep two sentences waiting behind the one being spoken
+        }
     }
 
     private fun finished(id: String?, error: Boolean) {
-        if (id != "u$token" || !Player.playing) return
+        val i = indexOf(id)
+        val b = Player.book ?: return
+        if (i < 0 || !Player.playing) return
         if (error) {
             errors++
             if (errors >= 4) {
@@ -386,44 +434,49 @@ class PlayerService : Service() {
         } else {
             errors = 0
         }
-        advance()
+        b.lastPlayed = System.currentTimeMillis()
+        if (i + 1 >= Player.sentences.size) {
+            nextChapter()
+            return
+        }
+        if (Player.sleepAt > 0 && System.currentTimeMillis() >= Player.sleepAt) {
+            Player.sleepAt = 0
+            b.sentence = i + 1
+            Store.savePos(this, b)
+            pause()
+            return
+        }
+        if (queued <= i) {
+            // nothing is waiting in the voice's queue, so start the next sentence directly
+            b.sentence = i + 1
+            Store.savePos(this, b)
+            Player.changed()
+            speakCurrent()
+        }
     }
 
-    private fun advance() {
+    private fun nextChapter() {
         val b = Player.book ?: return
-        b.lastPlayed = System.currentTimeMillis()
-        val sleepDue = Player.sleepAt > 0 && System.currentTimeMillis() >= Player.sleepAt
-        if (b.sentence + 1 < Player.sentences.size) {
-            b.sentence++
-        } else if (b.chapter + 1 < b.chapters.size) {
+        if (b.chapter + 1 < b.chapters.size) {
             b.chapter++
             b.sentence = 0
             Player.sentences = Store.sentences(this, b.id, b.chapter)
-            if (Player.sleepChapterEnd) {
+            Store.savePos(this, b)
+            if (Player.sleepChapterEnd || (Player.sleepAt > 0 && System.currentTimeMillis() >= Player.sleepAt)) {
                 Player.sleepChapterEnd = false
-                Store.savePos(this, b)
+                Player.sleepAt = 0
                 pause()
                 return
             }
+            try { wakeLock?.acquire(6 * 60 * 60 * 1000L) } catch (_: Exception) {}
+            update()
+            speakCurrent()
         } else {
             b.sentence = Player.sentences.size
             Player.sleepChapterEnd = false
             Store.savePos(this, b)
             pause()
-            return
         }
-        Store.savePos(this, b)
-        if (sleepDue) {
-            Player.sleepAt = 0
-            pause()
-            return
-        }
-        Player.changed()
-        if (b.sentence == 0) {
-            try { wakeLock?.acquire(6 * 60 * 60 * 1000L) } catch (_: Exception) {}
-            update()
-        }
-        speakCurrent()
     }
 
     // ---------- notification and media session ----------

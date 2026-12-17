@@ -71,4 +71,6 @@
     <string name="export_done">Ses faýllary saklandy</string>
     <string name="export_failed">Ses faýllaryny saklap bolmady</string>
     <string name="book_options">Kitap sazlamalary</string>
+    <string name="voice_get_tk">Türkmen sesini al (RHVoice)</string>
+    <string name="voice_get_tk_sub">Mugt programma. Ony guruň, açyň we türkmen sesini ýükläň.</string>
 </resources>

@@ -368,6 +368,9 @@ class PlayerActivity : BaseActivity() {
                     s.row(label, parts.joinToString(", "), selected = pref == o.key) { pickVoice(lang, o.key) }
                 }
             }
+            if (lang == "tk" && (options.isEmpty() || Player.translit)) {
+                s.row(getString(R.string.voice_get_tk), getString(R.string.voice_get_tk_sub)) { openRhVoice() }
+            }
             s.row(getString(R.string.book_language), Lang.name(lang)) { bookLanguageSheet(this, b) { shownKey = ""; render() } }
             s.row(getString(R.string.voice_more), getString(R.string.voice_more_sub)) { openTtsSettings() }
             s.show()
@@ -378,6 +381,18 @@ class PlayerActivity : BaseActivity() {
         Prefs.setVoice(this, lang, key)
         Player.voiceChanged()
         if (!Player.playing) PlayerService.send(this, PlayerService.PLAY)
+    }
+
+    private fun openRhVoice() {
+        val pkg = "com.github.olga_yakovleva.rhvoice.android"
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://f-droid.org/packages/$pkg/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun openTtsSettings() {
